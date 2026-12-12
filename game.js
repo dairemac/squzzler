@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const GAME_VERSION = "55";
+  const GAME_VERSION = "56";
   // After an update, a cached older page can load newer game code; load the matching page once.
   const pageScript = document.currentScript;
   if (pageScript && new URL(pageScript.src, location.href).searchParams.get("v") !== GAME_VERSION) {
@@ -22,8 +22,9 @@
   const DIFFICULTIES = {
     beginner: { label: "Beginner", clues: 18 },
     easy: { label: "Easy", clues: 14 },
-    medium: { label: "Medium", clues: 7, minimum: true },
-    hard: { label: "Hard", clues: 5, minimum: true },
+    medium: { label: "Medium", clues: 10 },
+    hard: { label: "Hard", clues: 7, minimum: true },
+    expert: { label: "Expert", clues: 5, minimum: true },
   };
   // A dot total belongs to the easiest level that starts with no more dots than that.
   function levelForDots(total) {
@@ -600,11 +601,13 @@
     return levels.indexOf(byDots) < levels.indexOf(DIFFICULTY) ? byDots : DIFFICULTY;
   }
 
-  // e.g. "Hard → Medium" when added dots moved the game into an easier level.
-  function levelText() {
+  // e.g. "Expert → Hard" when added dots moved the game into an easier level.
+  function levelText(name = (level) => DIFFICULTIES[level].label) {
     const level = currentLevel();
-    return DIFFICULTIES[DIFFICULTY].label + (level === DIFFICULTY ? "" : ` → ${DIFFICULTIES[level].label}`);
+    return name(DIFFICULTY) + (level === DIFFICULTY ? "" : ` → ${name(level)}`);
   }
+
+  const levelName = (level) => `<span class="level-name band-${level}">${DIFFICULTIES[level].label}</span>`;
 
   // The level is locked from the first move until Start over, Play again or another puzzle.
   function updateControls() {
@@ -1165,11 +1168,13 @@
     return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
   }
 
-  // Attempts saved before starting dots were recorded use their level's count; before levels, puzzles started with the fewest.
+  // Attempts saved before starting dots were recorded use their level's count at that time;
+  // before levels, puzzles started with the fewest.
+  const LEGACY_START_DOTS = { beginner: 18, easy: 14, medium: 7, hard: 5 };
   function startingDots(entry) {
     if (entry.startDots !== undefined) return entry.startDots;
     const level = entry.puzzle.split(":")[2];
-    return Object.hasOwn(DIFFICULTIES, level) ? DIFFICULTIES[level].clues : PUZZLE.clues;
+    return Object.hasOwn(LEGACY_START_DOTS, level) ? LEGACY_START_DOTS[level] : PUZZLE.clues;
   }
 
   function statsHTML(verdict = "") {
@@ -1205,7 +1210,7 @@
       bands.at(-1).rows.push(`<div class="distribution-row${n === current ? " current" : ""}" role="listitem"
         aria-label="${n} total dots, ${DIFFICULTIES[level].label}: ${count} solve${count === 1 ? "" : "s"}">
         <span class="dot-axis">${n}</span>
-        <div class="bar-track"><div class="bar${count ? "" : " empty"}" style="width:${count / peak * 100}%"><span>${count}</span></div></div>
+        <div class="bar-track">${count ? `<div class="bar" style="width:${count / peak * 100}%"><span>${count}</span></div>` : ""}</div>
       </div>`);
     }
     const chart = bands.map(({ level, rows }) => `<div class="dot-band band-${level}">
@@ -1220,7 +1225,7 @@
       </div>
       ${verdict}
       <h3>Total dots per solve</h3>
-      <div class="distribution" role="list" aria-label="Solves by total dots, shaded by level">${chart}</div>`;
+      <div class="distribution" role="list" aria-label="Solves by total dots, coloured by level">${chart}</div>`;
   }
 
   // ---------- modals ----------
@@ -1588,10 +1593,10 @@
   function resultVerdict() {
     if (DIFFICULTY === "beginner") {
       return `<div class="result-verdict"><h2>Well done!</h2>
-        <p>Beginner · ${showMeHints} Show me hint${showMeHints === 1 ? "" : "s"}</p></div>`;
+        <p>${levelName("beginner")} · ${showMeHints} Show me hint${showMeHints === 1 ? "" : "s"}</p></div>`;
     }
     return `<div class="result-verdict"><h2>${resultLabel(hints)}!</h2>
-       <p>${levelText()}</p>
+       <p>${levelText(levelName)}</p>
        <p>You used <strong class="result-dot-count">${hints}</strong> added dot${hints === 1 ? "" : "s"}</p></div>`;
   }
 
