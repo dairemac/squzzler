@@ -528,37 +528,52 @@ h1 {
 .result-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 430px; margin: 0 auto; }
 .result-actions .btn { width: 100%; min-height: 46px; padding: 11px 6px; margin: 0; font-size: clamp(13px, 4vw, 17px); }
 .distribution { width: min(100%, calc(75vw + 104px)); margin: 8px auto clamp(8px, 2vh, 18px); }
-/* Background shading maps each dot total to the level that starts with that many dots; harder is darker. */
+/* Each dot total sits in the colour of the level that starts with that many dots. */
+.band-beginner { --band-tint: #e7f4e5; --band-bar: #6aaa64; --band-ink: #2f6b2a; }
+.band-easy { --band-tint: #e2eefa; --band-bar: #4f9ae0; --band-ink: #1d5a96; }
+.band-medium { --band-tint: #fdf3d2; --band-bar: #f2c14e; --band-ink: #7a5800; }
+.band-hard { --band-tint: #fde4dc; --band-bar: #f08060; --band-ink: #a33a26; }
+.band-expert { --band-tint: #f1e6f9; --band-bar: #b384de; --band-ink: #6a3d96; }
 .dot-band {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  position: relative;
   margin: 2px 0;
-  padding: 1px 6px 1px 2px;
+  padding: 1px 0 1px 2px;
   border-radius: 8px;
+  background: var(--band-tint);
 }
-.band-beginner { background: #f1f5f9; }
-.band-easy { background: #e2eaf3; }
-.band-medium { background: #d2dfec; }
-.band-hard { background: #c1d2e4; }
-.band-rows { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.band-name { flex: none; width: 58px; text-align: left; font-size: 12px; font-weight: 800; color: #2c4760; }
-.distribution-row { display: flex; align-items: center; gap: 8px; }
+/* Bars use at most the left two-thirds of the chart; the level name sits in the last third. */
+.band-rows { width: 66%; display: grid; gap: 2px; }
+@media (max-height: 680px) {
+  .band-rows { gap: 1px; }
+}
+.band-name {
+  position: absolute;
+  top: 50%;
+  left: 66%;
+  right: 0;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--band-ink);
+}
+.distribution-row { display: flex; align-items: center; gap: 8px; min-height: 18px; }
 .dot-axis { flex: none; width: 22px; text-align: right; font-size: 13px; font-weight: 700; }
 .bar-track { flex: 1; min-width: 0; }
 .bar {
   min-width: 24px;
-  background: #47709b;
-  color: #fff;
+  background: var(--band-bar);
+  color: var(--ink);
   border-radius: 3px;
   text-align: right;
   padding: 2px 7px;
   font-size: 12px;
-  font-weight: 700;
+  line-height: 14px;
+  font-weight: 800;
 }
-.distribution-row.current .bar:not(.empty) { background: #acd0a6; box-shadow: inset 0 0 0 2px #387431; color: #1a1a1b; }
-.distribution-row .bar.empty { background: transparent; color: #5d6266; }
+.distribution-row.current .bar { box-shadow: 0 0 0 2px var(--ink); }
 .distribution-row.current .dot-axis { text-decoration: underline; }
+.level-name { font-weight: 800; color: var(--band-ink); }
 
 #toast {
   position: fixed;
